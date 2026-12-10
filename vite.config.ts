@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 function apiLivePlugin(): Plugin {
   const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   const body = `${JSON.stringify({ status: "ok", version })}\n`;
@@ -15,13 +17,14 @@ function apiLivePlugin(): Plugin {
       });
     },
     generateBundle() {
+      if (this.environment.name !== "client") return;
       this.emitFile({ type: "asset", fileName: "api/live.json", source: body });
     },
   };
 }
 
 export default defineConfig({
-  plugins: [apiLivePlugin()],
+  plugins: [apiLivePlugin(), cloudflare()],
   server: { host: true, port: 5177 },
   preview: { host: true, port: 4177 },
   build: {

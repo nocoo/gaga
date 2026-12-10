@@ -69,7 +69,7 @@ npm run build
 npm run preview
 ```
 
-Build output goes to `dist/`, currently hosted on Cloudflare Workers Static Assets. The Worker is named `gagaya`; see [wrangler.jsonc](../wrangler.jsonc) for domain and asset settings. The repository's `npm run deploy` requires a separately available Wrangler CLI and Cloudflare permissions; Wrangler is not currently a project dependency.
+Build output goes to `.cloudflare/output/v1/workers/default/` (Build Output v1), hosted on Cloudflare Workers Static Assets. The Worker is named `gagaya`; see [cloudflare.config.ts](../cloudflare.config.ts) for domain and asset settings. Run `npm run deploy:check` (`cf deploy --prebuilt --dry-run`) to verify packaging, or `npm run deploy` (`cf deploy --prebuilt`) with Cloudflare credentials configured.
 
 Development exposes the `window.__TAOTAO__` diagnostic interface. Production builds do not export it.
 

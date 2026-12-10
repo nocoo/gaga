@@ -69,7 +69,7 @@ npm run build
 npm run preview
 ```
 
-构建输出在 `dist/`，当前通过 Cloudflare Workers Static Assets 托管。Worker 名称为 `gagaya`，域名与资源配置见 [wrangler.jsonc](wrangler.jsonc)。仓库的 `npm run deploy` 需要单独准备 Wrangler CLI 与 Cloudflare 访问权限，Wrangler 当前未列入项目依赖。
+构建输出在 `.cloudflare/output/v1/workers/default/`（Build Output v1），当前通过 Cloudflare Workers Static Assets 托管。Worker 名称为 `gagaya`，域名与资源配置见 [cloudflare.config.ts](cloudflare.config.ts)。可使用 `npm run deploy:check`（`cf deploy --prebuilt --dry-run`）预检，通过 `npm run deploy`（`cf deploy --prebuilt`）部署（需已配置 Cloudflare 访问权限）。
 
 开发模式提供 `window.__TAOTAO__` 诊断接口，生产构建不会导出它。
 

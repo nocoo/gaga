@@ -5,8 +5,9 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 
 ## Commands & Pitfalls
 
-- No `.env` or database required; run with Bun or npm (`npm run dev` on `127.0.0.1:5177`, `npm run preview` on `127.0.0.1:4177`).
-- No local Git hooks are installed; run `bun run typecheck`, `bun run lint`, and `bun run build` manually before committing.
+- No `.env` or database required; run with Bun or npm (`npm run dev` / `cf dev` on `127.0.0.1:5177`, `npm run preview` on `127.0.0.1:4177`).
+- Cloudflare CLI (`cf@1.0.0`) commands: `bun run cf:typegen` (`cf workers types`), `bun run build` (`cf build`, outputs Build Output v1 to `.cloudflare/output/v1/workers/default/`), and `bun run deploy:check` (`cf deploy --prebuilt --dry-run`).
+- No local Git hooks are installed; run `bun run typecheck`, `bun run lint`, `bun run build`, and `bun run deploy:check` manually before committing.
 
 ## Invariants
 
@@ -15,8 +16,8 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 - Daily footprints live in browser `localStorage`; character position and in-progress actions are ephemeral; `window.__TAOTAO__` is dev-only.
 - Audio starts muted until user-enabled; honor `prefers-reduced-motion` on first visit (start paused).
 - `package.json` `"version"` is authoritative (rendered as `vX.Y.Z`); keep `bun.lock` and `package-lock.json` in sync (`G2` scans both).
-- Worker `gagaya` ([wrangler.jsonc](wrangler.jsonc)) serves `https://gaga.hexly.ai` (`workers_dev` and `preview_urls` disabled).
-- Production deploy requires owner authorization via `npm run deploy` or [pipeline.yml](.github/workflows/pipeline.yml) (`main` push or `deploy=true`).
+- Worker `gagaya` ([cloudflare.config.ts](cloudflare.config.ts)) serves `https://gaga.hexly.ai` (`workersDev` and `previewUrls` disabled); B1 build artifacts live in `.cloudflare/output`.
+- Production deploy requires owner authorization via `npm run deploy` (`cf deploy --prebuilt`) or [pipeline.yml](.github/workflows/pipeline.yml) (`main` push or `deploy=true`).
 
 ## Quality Exceptions
 
