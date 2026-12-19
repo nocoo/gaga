@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+
+snap=$(mktemp -d "${TMPDIR:-/tmp}/gaga-pre-commit.XXXXXX")
+trap 'rm -rf "$snap"' EXIT
+git checkout-index --all --force --prefix="$snap/"
+if [ -d "$repo_root/node_modules" ]; then
+  ln -s "$repo_root/node_modules" "$snap/node_modules"
+fi
+bun check --no-script --cwd "$snap"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "error: gitleaks is required for pre-commit secret scanning" >&2
+  exit 1
+fi
+gitleaks git --staged --no-banner --redact

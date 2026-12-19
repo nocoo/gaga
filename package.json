@@ -3,6 +3,7 @@
   "version": "1.0.7",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "cf:typegen": "cf workers types",
@@ -10,19 +11,20 @@
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "cf deploy --prebuilt",
     "deploy:check": "cf deploy --prebuilt --dry-run",
-    "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write .",
-    "typecheck": "cf workers types && tsc --noEmit"
+    "typecheck": "cf workers types && bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun check --no-script"
   },
   "dependencies": {
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
     "@cloudflare/vite-plugin": "2.0.0",
     "@types/three": "^0.187.0",
     "cf": "1.1.0",
-    "typescript": "^5.9.2",
     "vite": "^7.3.8"
   },
   "overrides": {

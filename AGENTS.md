@@ -5,9 +5,10 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 
 ## Commands & Pitfalls
 
-- No `.env` or database required; run with Bun or npm (`npm run dev` / `cf dev` on `127.0.0.1:5177`, `npm run preview` on `127.0.0.1:4177`).
+- No `.env` or database required; run with Bun (`bun@1.5.0`) or npm (`npm run dev` / `cf dev` on `127.0.0.1:5177`, `npm run preview` on `127.0.0.1:4177`).
 - Cloudflare CLI (`cf@1.0.0`) commands: `bun run cf:typegen` (`cf workers types`), `bun run build` (`cf build`, outputs Build Output v1 to `.cloudflare/output/v1/workers/default/`), and `bun run deploy:check` (`cf deploy --prebuilt --dry-run`).
-- No local Git hooks are installed; run `bun run typecheck`, `bun run lint`, `bun run build`, and `bun run deploy:check` manually before committing.
+- Bun 1.5 native checks ([bunfig.toml](bunfig.toml)): `bun run typecheck` (`cf workers types && bun check --no-script`), `bun run lint` (`bun lint --no-script --max-warnings=0`), `bun run lint:fix` (`bun lint --no-script --fix`), `bun run format` (`bun fmt --check --no-script`), `bun run format:write` (`bun fmt --no-script`), and `bun run check` (`fmt --check` + `lint` + `check`).
+- Local hook `.githooks/pre-commit` (enable with `git config core.hooksPath .githooks`) runs `bun fmt --staged --no-script`, `bun lint --staged --no-script --max-warnings=0`, an index-snapshot `bun check --no-script`, and `gitleaks git --staged --no-banner --redact` (fails closed if `gitleaks` is missing).
 
 ## Invariants
 
@@ -23,5 +24,6 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` gates CD in [pipeline.yml](.github/workflows/pipeline.yml)).
 
-- `L1 Unit`: `planned` (no unit suite wired); docs review is `manual`.
+- `L1 Unit`: `planned` (no unit suite wired; `bun:test/no-focused-tests` and `bun:test/no-disabled-tests` are pre-enabled in `bunfig.toml`); docs review is `manual`.
 - `L2 Runtime` / `L3 Integration`: `N/A` (static asset app; `/api/live` is a Worker rewrite); `L4 E2E`: `N/A` (low-maintenance repo).
+- `S2: Lint` gap vs Biome: `bun lint` has no `css/*` or `html/*` rules (both were already disabled in the removed `biome.json`), no `performance/noDelete` rule (`src/main.ts` deletes `window.__TAOTAO__` in HMR dispose), and no `security/noSecrets` rule (covered by `G1: Secrets` `gitleaks`).
