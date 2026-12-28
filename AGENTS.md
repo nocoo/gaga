@@ -13,7 +13,7 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 ## Invariants
 
 - All behavior is local (rules, A* pathfinding, generated art); never add remote models, accounts, or server-side simulation.
-- For `/live.json` or `/api/live` and monitoring setup, use `system1-live`. `vite.config.ts` emits static `live.json` (served directly by Cloudflare Static Assets with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, `runWorkerFirst: ["/api/live"]`) alongside `api/live.json`; `worker.js` keeps rewriting `/api/live` to `/api/live.json`; never add D1 or remote `-test` Workers.
+- For `/live.json` and monitoring setup, use `system1-live`. `vite.config.ts` emits static `live.json` served directly by Cloudflare Static Assets (0 Worker invocation, no Worker entrypoint) with `Cache-Control: no-store` and `X-Robots-Tag: noindex`; legacy `/api/live` returns `301 -> /live.json` via `public/_redirects`; never add D1 or remote `-test` Workers.
 - Daily footprints live in browser `localStorage`; character position and in-progress actions are ephemeral; `window.__TAOTAO__` is dev-only.
 - Audio starts muted until user-enabled; honor `prefers-reduced-motion` on first visit (start paused).
 - `package.json` `"version"` is authoritative (rendered as `vX.Y.Z`); keep `bun.lock` and `package-lock.json` in sync (`G2` scans both).
@@ -25,5 +25,5 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` gates CD in [pipeline.yml](.github/workflows/pipeline.yml)).
 
 - `L1 Unit`: `planned` (no unit suite wired; `bun:test/no-focused-tests` and `bun:test/no-disabled-tests` are pre-enabled in `bunfig.toml`); docs review is `manual`.
-- `L2 Runtime` / `L3 Integration`: `N/A` (static asset app; `/api/live` is a Worker rewrite); `L4 E2E`: `N/A` (low-maintenance repo).
+- `L2 Runtime` / `L3 Integration`: `N/A` (pure static assets; `/live.json` and `/api/live` 301 redirect served at Static Assets layer); `L4 E2E`: `N/A` (low-maintenance repo).
 - `S2: Lint` gap vs Biome: `bun lint` has no `css/*` or `html/*` rules (both were already disabled in the removed `biome.json`), no `performance/noDelete` rule (`src/main.ts` deletes `window.__TAOTAO__` in HMR dispose), and no `security/noSecrets` rule (covered by `G1: Secrets` `gitleaks`).

@@ -42,8 +42,18 @@ jobs:
       concurrency-group: deploy-gaga-production
       timeout-minutes: 15
       verify-command: |
-        HTTP=$(curl -fsS -o /dev/null -w "%{http_code}" https://gaga.hexly.ai/ || echo "000")
-        test "$HTTP" = "200"
+        EXPECTED=$(jq -r .version package.json)
+        HOME_HTTP=$(curl -fsS -o /dev/null -w "%{http_code}" https://gaga.hexly.ai/ || echo "000")
+        test "$HOME_HTTP" = "200"
+        HTTP=$(curl -fsS --max-redirs 0 -D /tmp/live.hdr -o /tmp/live.json -w "%{http_code}" https://gaga.hexly.ai/live.json || echo "000")
+        ACTUAL=$(jq -r .version /tmp/live.json 2>/dev/null || echo "?")
+        test "$HTTP" = "200" && test "$ACTUAL" = "$EXPECTED"
+        grep -Eiq '^content-type:[[:space:]]*application/json;[[:space:]]*charset=utf-8[[:space:]]*$' /tmp/live.hdr
+        grep -Eiq '^cache-control:.*\bno-store\b' /tmp/live.hdr
+        grep -Eiq '^x-robots-tag:.*\bnoindex\b' /tmp/live.hdr
+        REDIR=$(curl -sS --max-redirs 0 -D /tmp/redir.hdr -o /dev/null -w "%{http_code}" https://gaga.hexly.ai/api/live || echo "000")
+        test "$REDIR" = "301"
+        grep -Eiq '^location:[[:space:]]*(https://gaga\.hexly\.ai)?/live\.json[[:space:]]*$' /tmp/redir.hdr
       verify-retries: 6
       verify-retry-seconds: 5
     secrets:
