@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.10 - 2026-12-28
+
+- Retire legacy `/api/live` shim Worker (`worker.js`), `runWorkerFirst`, and static `api/live.json`; `/api/live` now returns HTTP `301` to `/live.json` via `public/_redirects` at Cloudflare Static Assets with zero Worker invocations.
+- Update CI deployment verification and tests to assert `/live.json` (`200`) and `/api/live` (`301 -> /live.json`).
+
 ## v1.0.9 - 2026-12-28
 
 - Emit static `GET /live.json` health endpoint at build output root with `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets while keeping `/api/live` active.
