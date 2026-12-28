@@ -13,7 +13,7 @@ Docs: [README](README.md) · [English README](docs/README.en.md) · [Retrospecti
 ## Invariants
 
 - All behavior is local (rules, A* pathfinding, generated art); never add remote models, accounts, or server-side simulation.
-- `worker.js` only serves static assets and rewrites `/api/live` to `/api/live.json` (emitted by `vite.config.ts`); never add D1 or remote `-test` Workers.
+- For `/live.json` or `/api/live` and monitoring setup, use `system1-live`. `vite.config.ts` emits static `live.json` (served directly by Cloudflare Static Assets with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, `runWorkerFirst: ["/api/live"]`) alongside `api/live.json`; `worker.js` keeps rewriting `/api/live` to `/api/live.json`; never add D1 or remote `-test` Workers.
 - Daily footprints live in browser `localStorage`; character position and in-progress actions are ephemeral; `window.__TAOTAO__` is dev-only.
 - Audio starts muted until user-enabled; honor `prefers-reduced-motion` on first visit (start paused).
 - `package.json` `"version"` is authoritative (rendered as `vX.Y.Z`); keep `bun.lock` and `package-lock.json` in sync (`G2` scans both).

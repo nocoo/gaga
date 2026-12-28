@@ -5,19 +5,22 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 
 function apiLivePlugin(): Plugin {
   const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
-  const body = `${JSON.stringify({ status: "ok", version })}\n`;
+  const body = JSON.stringify({ status: "ok", version });
   return {
     name: "api-live",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (new URL(req.url ?? "/", "http://localhost").pathname !== "/api/live") return next();
+        const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+        if (pathname !== "/api/live" && pathname !== "/live.json") return next();
         res.setHeader("Content-Type", "application/json; charset=utf-8");
         res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Robots-Tag", "noindex");
         res.end(req.method === "HEAD" ? undefined : body);
       });
     },
     generateBundle() {
       if (this.environment.name !== "client") return;
+      this.emitFile({ type: "asset", fileName: "live.json", source: body });
       this.emitFile({ type: "asset", fileName: "api/live.json", source: body });
     },
   };
