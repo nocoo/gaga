@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.9 - 2026-12-28
+
+- Emit static `GET /live.json` health endpoint at build output root with `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets while keeping `/api/live` active.
+- Bump `base-ci` pin to `v2026.29` and upgrade `@cloudflare/vite-plugin` to `2.2.3`.
+
 ## v1.0.8 - 2026-12-19
 
 - Migrate from Biome and TypeScript CLI to Bun 1.5 native `fmt`, `lint`, and `check` via `bunfig.toml` and `.githooks/pre-commit` (`ed3491a`).
