@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.11 - 2027-01-02
+
+- Standardize standalone PWA metadata (`system1-pwa`): add same-origin `public/manifest.webmanifest` (`short_name: "陶陶世界"`, `name: "陶陶的小小世界"`, Basalt L0 colors), add `/manifest.webmanifest` headers to `public/_headers`, and update `index.html` with `viewport-fit=cover`, dual light/dark Basalt L0 `theme-color` (`#f2f2f2` / `#131313`), iOS standalone meta tags, and `https://hexly.ai/api/projects/nocoo/gaga/` stable icon proxy URLs.
+- Include recent dependency updates (`cf` `1.4.0`, `ws` override `^8.23.4`, #62).
+
 ## v1.0.10 - 2026-12-28
 
 - Retire legacy `/api/live` shim Worker (`worker.js`), `runWorkerFirst`, and static `api/live.json`; `/api/live` now returns HTTP `301` to `/live.json` via `public/_redirects` at Cloudflare Static Assets with zero Worker invocations.
